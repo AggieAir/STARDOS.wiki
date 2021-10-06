@@ -1,0 +1,146 @@
+#+title: STARDOS Ground Support
+#+author: Alex Brimhall
+
+* Purpose
+
+  The purpose of the STARDOS ground support software (SGSS) suite is to configure,
+  monitor, and control a remote STARDOS payload. There are several software
+  components necessary to achieve this goal. A lack of any single component would
+  remove critical functionality and will prevent the STARDOS payload from functioning
+  properly.
+
+* Components
+
+  Most of these components are interdependent; either they require other components
+  to function, or are useless without them. Additionally, some of the components are
+  required in order for the STARDOS payload to function at all. They can be divided
+  into three different categories.
+
+** Communication
+
+   Communication components are the core of the SGSS suite. All other components rely
+   on one or more of these components to function at full capacity.
+
+*** Telemetry Link
+
+    The core communication component, this component will connect all other
+    components to the payload telemetry. As of writing, this component will likely be
+    written as a UgCS module, translating the serialized MAVLink data into the ground
+    ROS network.
+
+*** StarCommand Data Link
+
+    This component will connect the ground ROS network to the StarCommand UI, which
+    will be made up from the various User Interface components. This is necessary
+    because StarCommand will be a web-based UI. Communication here will be handled
+    via the WebSocket protocol.
+
+*** ROS Bridge
+
+    This component connects the ground ROS network to the payload ROS network when
+    the IP addresses are reachable. It is intended to be used only to upload
+    configuration data; in its most basic form it will not bridge telemetry or
+    control topics.
+
+*** Config Upload
+
+    This component will be the preferred means to upload configuration files. When
+    both the payload and the ground station computers are on the same network, this
+    component will attempt to upload a configuration file via SSH. The ROS Bridge is
+    a fallback for this component if upload via SSH is not possible.
+
+** Data Management
+
+   Data management components are not exclusively part of the SGSS suite; equivalents
+   will be used on STARDOS payloads as well. They are responsible for storage,
+   loading, and interpretation of STARDOS telemetry and configuration data.
+
+*** Node Definition
+
+    Node definitions will be JSON files which store detailed definitions for what
+    data a STARDOS capture, processing, or sink node needs and produces. They will be
+    written by hand by a developer involved in the creation of the software node it
+    defines.
+
+    The software involved in interpreting this data depends on where it is used, but
+    ultimately will consist of classes mirroring the structure of the JSON data, with
+    functions to encode / decode it.
+
+*** Payload Configuration
+
+    Payload configurations will be JSON files which store the configuration data that
+    a STARDOS payload needs to perform a mission. The config values for each node
+    will be determined by the relevant [[Node Definition]] files.
+
+    The software involved in interpreting this data will involve more complex object
+    structures, including where needed dynamically generated classes based on the
+    [[Node Definition][node definitions]].
+
+*** Telemetry
+
+    Telemetry data will primarily only exist in memory and in communication
+    channels. Over its lifetime it will take several forms, originating as various
+    unregulated data structures in the various ROS nodes that produce it. As of
+    writing, the current structure of this data flow will be as follows:
+
+    1) Arbitrary, unregulated data structures in process memory of origin node
+    2) ROS telemetry message of appropriate type
+       - Data will be written to ROS log on payload computer
+       - Data will be written to ROS log on copilot computer if present
+    3) Encoded data in MAVLink Debug Float Array message
+       - Data may be written to any MAVLink message logs
+    4) ROS telemetry message of appropriate type
+       - Data will be written to ROS log on at least one ground station computer
+
+    From this point, the telemetry data will be available to any SGSS program that
+    needs it in ROS format. The remaining portion of this list refers to the way in
+    which the portion of SGSS components that comprise StarCommand will handle it.
+
+    5) JSON object literals
+    6) JavaScript classless object
+    7) JavaScript object of appropriate type
+    8) Graphical representation of data in StarCommand [[Mission Monitor][monitoring component]].
+
+    It should be noted that, at time of writing, current implementation plans mean
+    that telemetry data will necessarily be missing key contextual details that will
+    be needed for the telemetry data to make sense. This metadata exists in the
+    [[Node Definition][node definitions]], so these files and any software that interprets said files must
+    be made available to any components intending to use telemetry data. This may
+    change with additional hardware such as a secondary radio link.
+
+*** Control
+
+    Control data is sparse on the ground network, as STARDOS payloads are intended to
+    complete the vast majority of a mission without human intervention. Ideally, only
+    two control packets will ever need to be sent: one to start the mission, and one
+    to end it. However, the SGSS suite needs to be able to handle unexpected issues
+    in STARDOS payloads. As such, two additional control messages will exist: one to
+    activate the payload, and one to deactivate the payload. These messages instruct
+    the payload to switch between a standby state and a capture state, in the event
+    that auto-activate and auto-deactivate do not work, or data collection should be
+    temporarily halted for some reason.
+
+** User Interface
+
+   User interface components exist to allow a user to monitor, configure, and control
+   a STARDOS payload. The components described here combine with the [[Data Management]]
+   components and some of the [[Communication]] components to form the web application
+   StarCommand, however additional user interface components can be written separate
+   from this application to serve different use cases (such as CLI variants)
+
+*** Mission Monitor
+
+    The mission monitor component will process and display [[Telemetry][telemetry data]] in a clear
+    and consice manner. More detailed telemetry data will be visible by clicking on
+    certain UI elements, opening a pop-up window with more details.
+
+    It will also generate control data via a set of easy-to-identify buttons.
+
+*** Configuration Tool
+
+    The configuration tool component will provide a simple-to-use means of generating
+    STARDOS [[Payload Configuration][payload config files]]. While these files technically could be written by
+    hand, it would require consistently referencing the [[Node Definition][definition]] files for the
+    nodes used. This component is designed to simplify and streamline this process,
+    as well as significantly reduce the number of errors in configs. 
+
