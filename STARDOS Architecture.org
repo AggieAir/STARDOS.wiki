@@ -190,3 +190,29 @@ will be sent through this link.
 Additionally, the creation of a hash table for the topics will be mandatory, as the
 use of ROS topic names could use our entire bandwidth on mostly-identical data. The
 hash must be stable for a given mission configuration file.
+
+* Directory Structure
+
+** Installation
+
+STARDOS software should be installed to =/opt/stardos/=. This should contain the
+following:
+
+ - =workspace/= -- ROS2 workspace directory
+ - =nodes/= -- Node definition files
+ - =capture_groups/= -- Capture group definition files
+ - =data/= -- Mount point for persistent data drive (removable)
+ - =tmp/= -- Mount point for temporary data filesystem (RAM disk)
+ - =scripts/= -- Additional STARDOS scripts
+
+** Data directory
+
+STARDOS persistent data is stored under =/opt/stardos/data/=. This directory should
+be a mount point, mounting an external drive connected via USB >= 10Gbps (USB 3.1 /
+USB 3.2 gen 2).
+
+** Runtime directory
+
+STARDOS temporary runtime data is stored under =/opt/stardos/tmp/=. This directory
+must be a mount point, mounting a =tmpfs= filesystem of at least 100 megabytes per
+node.
