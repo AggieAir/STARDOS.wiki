@@ -40,7 +40,7 @@
 	follows. Nodes are highlighted in green, and topics are highlighted in red:
 
 #+BEGIN_SRC diff
-	/phoenix/
+/phoenix/
 - ├─ heartbeat
 - ├─ attitude
 - ├─ gps
@@ -50,7 +50,7 @@
 + │  ├─ logging
 + │  ├─ mavlink_copilot
 - │  └─ system_status
-	└─ APL-004/
+  └─ APL-004/
 +    ├─ control
 +    ├─ system_status
 +    ├─ logging
@@ -58,13 +58,13 @@
 -    ├─ set_config
 -    ├─ start_mission
 -    ├─ end_mission
-		 └─ main/
+     └─ main/
 +       ├─ timer_capture_group
 -       ├─ activate
 -       ├─ deactivate
 -       ├─ capture
--       ├─ secondary	
-				└─ lucam0/
+-       ├─ secondary
+        └─ lucam0/
 +          ├─ lucam_single
 -          │  ├─ heartbeat
 -          │  └─ data
@@ -204,6 +204,7 @@ following:
  - =data/= -- Mount point for persistent data drive (removable)
  - =tmp/= -- Mount point for temporary data filesystem (RAM disk)
  - =scripts/= -- Additional STARDOS scripts
+ - =computer.json= -- A configuration file identifying the computer to STARDOS.
 
 ** Data directory
 

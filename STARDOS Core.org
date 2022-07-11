@@ -1,0 +1,4 @@
+#+author: Alex Brimhall
+#+title: STARDOS Core Nodes
+
+
