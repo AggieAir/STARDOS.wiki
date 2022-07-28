@@ -170,6 +170,8 @@ int8_t state;      // The state integer of the node sending the heartbeat. Negat
 uint8_t[3] errors; // Error bitmask, with the errors being defined by the node
 uint16_t requests; // Number of default operation requests this node has received
 uint16_t failures; // Number of operations this node has failed to complete
+uint8_t[16] data;  // These may be limited to 8 in the future.
+
 #+END_SRC
 
 ** Autopilot Relay Messages
