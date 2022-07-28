@@ -166,8 +166,8 @@ information about the status of the node that sends them. They should always be
 logged.
 
 #+BEGIN_SRC c++
-uint16_t state;    // The state integer of the node sending the heartbeat
-uint16_t errors;   // Error bitmask, with the errors being defined by the node
+int8_t state;      // The state integer of the node sending the heartbeat. Negative numbers are error states.
+uint8_t[3] errors; // Error bitmask, with the errors being defined by the node
 uint16_t requests; // Number of default operation requests this node has received
 uint16_t failures; // Number of operations this node has failed to complete
 #+END_SRC
