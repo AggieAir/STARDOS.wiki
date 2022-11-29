@@ -38,24 +38,26 @@ not be able to understand them.
 **Type String**: `"aircraft_definition"`
 
 An aircraft definition file is the simplest definition file, providing metadata for a
-vehicle, typically an aircraft, that a mission will be run with. It uses the
-following TypeScript type:
+vehicle, typically an aircraft, that a mission will be run with. It has the following
+fields:
 
-```ts
-type AircraftDefinition = {
-	// The name of the aircraft. Must be a valid ROS2 namespace name.
-	name: string;
-	
-	// The platform, or type, of vehicle, for organization.
-	platform: string;
-	
-	// An avionics definition, as defined later in this document
-	avionics: AvionicsDefinition;
-	
-	// Whether or not this vehicle has a "copilot" computer.
-	has_copilot: boolean;
-}
-```
+- `name`: `string`
+  - The name of the vehicle. This is only ever used in UIs, and as such can contain
+    any printable character.
+- `platform`: `string`
+  - The platform, type, or class of vehicle. Can be used to identify groups of
+    vehicles that should all behave the same and can fit the same
+    hardware. Generally, a mission made for one vehicle of a certain platform should
+    work on any other vehicle of that platform.
+- `avionics`: `AvionicsDefinition`
+  - A definition that specifies what hardware and software makes up the control
+    systems of the vehicle. Any vehicles that share the same `AvionicsDefinition`
+    should ideally be indistinguishable to most STARDOS software.
+- `has_copilot`: `boolean`
+  - Whether or not the vehicle has a "copilot" computer, responsible for abstracting
+    communications between the vehicle software, the control station, and the
+    payload. A payload should ideally be able to communicate with any vehicle with a
+    copilot installed with no changes save for the name of the vehicle.
 
 ## Node Definitions
 
