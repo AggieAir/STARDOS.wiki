@@ -1,5 +1,3 @@
-#+title: STARDOS System Architecture
-#+author: Alex Brimhall
 
 # Purpose
 
