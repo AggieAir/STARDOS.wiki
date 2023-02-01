@@ -115,7 +115,7 @@ copilot computer can use to set its clock.
 ### Importance
 
 This is required for mobile data collection. GPS time setting is not required unless
-the system 
+the system is not equipped with a real-time clock module.
 
 ### Implementation Status
 
@@ -172,5 +172,3 @@ for ease of access.
 - [ ] MAVLink telemetry logging
 - [ ] MAVLink command logging
 - [ ] Unified logs
-
-## 
