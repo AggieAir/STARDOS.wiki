@@ -7,7 +7,7 @@ The purpose of this document is to detail the software structures that make up a
 
 This document will use the following terminology specific to the STARDOS system:
 
-- **Sensor** -- A source of data, accessed via a **node*. Usually a piece of hardware.
+- **Sensor** -- A source of data, accessed via a **node**. Usually a piece of hardware.
 - **Node** -- A STARDOS modular program.
 - **Coprocessor** -- A monolithic program that interfaces with the rest of the
    STARDOS **network** via a **node**, either as a separate process or integrated into
@@ -27,6 +27,8 @@ This document will use the following terminology specific to the STARDOS system:
 # ROS2 Namespace and Node Structure
 
 Every STARDOS **system** will have a top-level ROS2 namespace. For vehicles, this should be the name of the vehicle in `snake_case`. For systems of which there can only be one (such as the ground station), the namespace will simply be named for the type of system it represents (such as `/ground` for the ground station).
+
+Becuase ROS does not support hyphens in namespace and node names, hyphens in config files are converted into underscores
 
 An example complete namespace structure for the reference config example is as follows. Nodes are highlighted in green, and topics are highlighted in red:
 
@@ -76,7 +78,7 @@ A STARDOS **network** is composed of **nodes** which perform various tasks, from
 
 ## The Control Node
 
-The Control node is the most important node of a STARDOS **computer*. Every STARDOS computer will have an instance of the Control node running. In many respects, it functions as the init system of STARDOS. It is started by the computer's service manager (likely `systemd`), and is primarily what makes a STARDOS computer a STARDOS computer.
+The Control node is the most important node of a STARDOS **computer**. Every STARDOS computer will have an instance of the Control node running. In many respects, it functions as the init system of STARDOS. It is started by the computer's service manager (likely `systemd`), and is primarily what makes a STARDOS computer a STARDOS computer.
 
 ## Capture Group Nodes
 
@@ -129,7 +131,7 @@ Heartbeat messages are sent on a timer -- 1 second is ideal -- and provide infor
 
 ```c
 int8_t state;         // The state integer of the node sending the heartbeat. Negative numbers are error states.
-uint8_t[3] errors;    // Error bitmask, with the errors being defined by the node
+uint32_t errors;      // Error bitmask, with the errors being defined by the node
 uint16_t requests;    // Number of default operation requests this node has received
 uint16_t failures;    // Number of operations this node has failed to complete
 uint16_t performance; // Processing time in milliseconds of most-recently-completed operation
