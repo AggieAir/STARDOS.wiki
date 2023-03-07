@@ -6,6 +6,8 @@ If you're setting up STARDOS for testing, you may want to use [22.04 Desktop.](h
 
 If you're setting up on a payload, VM, or other headless STARDOS machine, you'll want [22.04 Server.](https://ubuntu.com/download/server)
 
+To start off, you'll probably want to remove any snaps from the system. They add bloat and interop poorly with other programs. The process needs to be updated now and again, but [this guide](https://onlinux.systems/guides/20220524_how-to-disable-and-remove-snap-on-ubuntu-2204) can show you the general process.
+
 Install the version required for your hardware as normal. Make sure you install python and pip, as well as some common build dependencies:
 
 ```
