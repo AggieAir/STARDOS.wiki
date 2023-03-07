@@ -1,5 +1,3 @@
-# STARDOS Setup
-
 STARDOS is currently on ROS2 version Humble. ROS2 versions mirror Ubuntu versions- so we'll need a machine with Ubuntu 22.04 installed to run Humble.
 
 ## Installing 22.04
