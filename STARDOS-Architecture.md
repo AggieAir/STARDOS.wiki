@@ -28,7 +28,7 @@ This document will use the following terminology specific to the STARDOS system:
 
 What follows is a graph of the network topology that STARDOS uses to communicate.
 
-![STARDOS Topology](topology.dot.pdf)
+![STARDOS Topology](topology.dot.png)
 
 # ROS2 Namespace and Node Structure
 
