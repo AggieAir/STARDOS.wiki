@@ -24,6 +24,12 @@ This document will use the following terminology specific to the STARDOS system:
    node and ending with a data sink node, containing any number of data processing
    nodes, through which data flows and is processed.
 
+# Topology
+
+What follows is a graph of the network topology that STARDOS uses to communicate.
+
+![STARDOS Topology](topology.dot.pdf)
+
 # ROS2 Namespace and Node Structure
 
 Every STARDOS **system** will have a top-level ROS2 namespace. For vehicles, this should be the name of the vehicle in `snake_case`. For systems of which there can only be one (such as the ground station), the namespace will simply be named for the type of system it represents (such as `/ground` for the ground station).
