@@ -2,7 +2,15 @@ STARDOS is currently on ROS2 version Humble. ROS2 versions mirror Ubuntu version
 
 # Automatic installation
 
-There exists a script to set up a STARDOS environment. I think it works. Answer the questions it asks and it should set everything up nicely.
+There exist a collection of scripts to set up a STARDOS environment. They are found in the [STARDOS quickstart](https://github.com/AggieAir/stardos-quickstart) repository.
+You should only need to run one of them. Which one to run depends on your use case.
+
+* `computer-setup.bash` is meant to set up a headless payload or copilot STARDOS machine on hardware you intend to use on a drone.
+* `simulation-setup.bash` is meant to set up a simulation or even a ground station.
+
+The `computer-setup.bash` script removes netplan and sets up a custom network stack allowing a payload and a copilot to talk together without the use of a router.
+Because of this, it is not ideal to use this script for a computer that still needs to connect to the internet normally.
+`simulation-setup.bash`, on the other hand, just installs STARDOS's dependencies, pulls some STARDOS packages, and installs (but does not enable) the STARDOS systemd services.
 
 # Manual installation
 
@@ -44,4 +52,29 @@ After this, try running `colcon build` in the root directory. If you receive an 
 
 ### Individual STARDOS repositories
 
-You can also download stardos packages individually by placing them all in `/opt/stardos/workspace`.
+You can also download STARDOS packages individually by placing them all in `/opt/stardos/workspace/src`. All STARDOS repositories are hosted on GitHub and owned by AggieAir. They all begin with `stardos_`, except for the two libraries.
+
+Note that sometimes a drone will contain multiple computers.
+Typically, in this scenario, one computer will be designated as the copilot and will handle all communication with the ground station
+and the other will be designated as the payload and will handle the data collection.
+The two will communicate over an ethernet connection.
+If there is only one computer on the aircraft, it will fill both the payload and copilot roles. This is called a hybrid configuration.
+
+At the very minimum, you will need:
+* [`stardos_interfaces`](https://github.com/AggieAir/stardos_interfaces): provides the ROS interfaces needed for STARDOS nodes to communicate with each other.
+* [`stardos_control`](https://github.com/AggieAir/stardos_control): the defining program that runs on a STARDOS computer. Starts up all other STARDOS nodes according to a mission configuration.
+* [`stardos_utilities`](https://github.com/AggieAir/stardos_utilities): contains scripts, configuration files, and systemd service files used by stardos nodes.
+
+For a computer that will run on a drone, you will also need:
+* [`stardos_settings_server`](https://github.com/AggieAir/stardos_settings_server): provides an HTTP server for configuring the computer.
+* [`stardos_system_status`](https://github.com/AggieAir/stardos_system_status): provides a STARDOS node that reports the status of the computer, viewable on the ground station.
+
+For ground stations and copilot (or hybrid) computers, you will need:
+* [`stardos_datalink`](https://github.com/AggieAir/stardos_datalink): provides a means for systems to communicate with each other across a radio link.
+
+For payload (or hybrid) computers, you will additionally need:
+* [`libstardos`](https://github.com/AggieAir/libstardos): a C++ library that can power a data collection or processing node
+* [`pylibstardos`](https://github.com/AggieAir/pylibstardos): the python version of `libstardos`
+* [`stardos_capture_groups`](https://github.com/AggieAir/stardos_capture_groups): a collection of [capture group nodes](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#capture-group-nodes).
+* [`stardos_tagger`](https://github.com/AggieAir/stardos_tagger): a node that uses a stream of data from an autopilot to tag images with data bout where the image was taken.
+* [`stardos_writer`](https://github.com/AggieAir/stardos_writer): a node that writes data to the disk, typically at the end of a pipeline.
