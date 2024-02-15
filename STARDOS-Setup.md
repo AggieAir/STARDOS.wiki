@@ -40,17 +40,16 @@ Next, install Humble from the instructions provided on the [ROS2 wiki.](https://
 
 There are multiple ways to acquire the STARDOS source files.
 
-### Master STARDOS repository
+### Acquiring the STARDOS repositories
+
+#### Master STARDOS repository
 
 Clone the aggieair/STARDOS repo to the VM. You may need to add a new SSH key to your account first, to validate who you are. This may not be fully up-to-date, and it may not be comprehensive but it *can* work.
 
 ```
 git clone git@github.com:AggieAir/STARDOS.git && git submodule init && git submodule update
 ```
-
-After this, try running `colcon build` in the root directory. If you receive an error like ` /usr/lib/python3.10/site-packages/setuptools/command/install.py:34: SetuptoolsDeprecationWarning: setup.py install is deprecated. Use build and pip and other standards-based tools.`, follow the instructions on this [ROS Answers question](https://answers.ros.org/question/396439/setuptoolsdeprecationwarning-setuppy-install-is-deprecated-use-build-and-pip-and-other-standards-based-tools/) to downgrade the setuptools package to the appropriate version.
-
-### Individual STARDOS repositories
+#### Individual STARDOS repositories
 
 You can also download STARDOS packages individually by placing them all in `/opt/stardos/workspace/src`. All STARDOS repositories are hosted on GitHub and owned by AggieAir. They all begin with `stardos_`, except for the two libraries.
 
@@ -64,10 +63,10 @@ At the very minimum, you will need:
 * [`stardos_interfaces`](https://github.com/AggieAir/stardos_interfaces): provides the ROS interfaces needed for STARDOS nodes to communicate with each other.
 * [`stardos_control`](https://github.com/AggieAir/stardos_control): the defining program that runs on a STARDOS computer. Starts up all other STARDOS nodes according to a mission configuration.
 * [`stardos_utilities`](https://github.com/AggieAir/stardos_utilities): contains scripts, configuration files, and systemd service files used by stardos nodes.
+* [`stardos_system_status`](https://github.com/AggieAir/stardos_system_status): provides a STARDOS node that reports the status of the computer, viewable on the ground station.
 
 For a computer that will run on a drone, you will also need:
 * [`stardos_settings_server`](https://github.com/AggieAir/stardos_settings_server): provides an HTTP server for configuring the computer.
-* [`stardos_system_status`](https://github.com/AggieAir/stardos_system_status): provides a STARDOS node that reports the status of the computer, viewable on the ground station.
 
 For ground stations and copilot (or hybrid) computers, you will need:
 * [`stardos_datalink`](https://github.com/AggieAir/stardos_datalink): provides a means for systems to communicate with each other across a radio link.
@@ -78,3 +77,88 @@ For payload (or hybrid) computers, you will additionally need:
 * [`stardos_capture_groups`](https://github.com/AggieAir/stardos_capture_groups): a collection of [capture group nodes](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#capture-group-nodes).
 * [`stardos_tagger`](https://github.com/AggieAir/stardos_tagger): a node that uses a stream of data from an autopilot to tag images with data bout where the image was taken.
 * [`stardos_writer`](https://github.com/AggieAir/stardos_writer): a node that writes data to the disk, typically at the end of a pipeline.
+* Additional pipeline nodes, which will be specific to your system:
+    * Any relevant camera nodes, traditionally published with the `stardos_sensors_` prefix.
+    * Any relevant processing nodes and sink nodes.
+
+### Building the packages
+
+Once you have all of the STARDOS repositories installed, try running `colcon build` in the root directory of the workspace (`/opt/stardos/workspace`).
+If you receive an error like `/usr/lib/python3.10/site-packages/setuptools/command/install.py:34: SetuptoolsDeprecationWarning: setup.py install is deprecated. Use build and pip and other standards-based tools`,
+follow the instructions on this [ROS Answers question](https://answers.ros.org/question/396439/setuptoolsdeprecationwarning-setuppy-install-is-deprecated-use-build-and-pip-and-other-standards-based-tools/)
+to downgrade the setuptools package to the appropriate version.
+
+## Creating the configuration files
+
+### `computer.json`
+
+STARDOS requires the existence of the file `/opt/stardos/computer.json`, which provides context for the control node when it starts up.
+It should be a dictionary containing the following arguments:
+
+* `role`: an integer representing what role this computer plays in STARDOS. See [here](https://github.com/AggieAir/stardos_control/blob/a6edff862611e00dd9b4ec35f056fb8da562a424/stardos_control/state.py#L71-L76) for current roles.
+* `system`: the name of the [system](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested system names are `gcs` for a GCS, `simulation` for a simulated payload, or the name of the aircraft for an aircraft.
+* `name`: the name of the computer. Attested computer names are `copilot` for a standalone copilot (in fact, STARDOS assumes this one), `apl-xxx` for standalone payloads (where `xxx` is a three-digit number assigned sequentially pursuant to AggieAir's payload naming convention), and apls-xxx for simulated payloads, mimicking the standard for payload naming.
+* `computer`: should be the same as `name`, for backwards compatibility. It may be okay to omit this on a new installation.
+* `domain`: the [ROS domain](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Domain-ID.html). For a ground control computer, this should be `2`. For an aircraft computer, it should be `1`.
+
+A template for the GCS computer is as follows:
+```json
+{
+    "role": 3,
+    "computer": "gcs",
+    "system": "gcs",
+    "name": "gcs",
+    "domain": 2
+}
+```
+
+A template for a simulated hybrid computer is as follows:
+```json
+{
+    "role": 0,
+    "computer": "apls-000",
+    "system": "simulation",
+    "name": "apls-000",
+    "domain": 1
+}
+```
+
+Other `computer.json` files can be derived from these examples and the documentation above.
+
+### `settings.json`
+
+STARDOS also expects to see `/opt/stardos/settings.json`, which provides context for the control node when it starts up.
+It should be a dictionary with the keys representing distinct roles, namely `payload`, `copilot`, and `gcs`.
+The keys should only be present for the roles the computer will be fulfilling. Hybrid computers will have `payload` and `copilot` present; all other computers should only have the file that fits their role.
+
+The settings for each role are as such:
+* `gcs`:
+  * `mavlink_url`: a connection URL to pass to `mavlink-router` for opening a connection.
+* `copilot`:
+  * `mavlink_url`: same as the setting in `gcs`
+* `payload`:
+
+## Installing StarCommand
+
+[StarCommand](https://github.com/AggieAir/StarCommand) is a browser-based ground control system that provides a robust user interface for monitoring the status of STARDOS nodes running on a remote system.
+
+First, clone StarCommand into `/opt/starcommand`. Once that's done, clone the [StarCommand relay](https://github.com/AggieAir/stardos_starcommand) into `/opt/stardos/workspace/src`. Make sure to build the package using `colcon`.
+
+Navigate to `/opt/starcommand` and run `npm install` to fetch the dependencies. Run `npm run dev` and following the instructions in your terminal to see the interface and make sure it works. Installing the service will be described in the next section.
+
+### Installing scripts and services
+
+Finally, navigate to the `stardos_utilities` directory and run `install.sh`. Input your password when prompted.
+This will install some scripts ([full list here](https://github.com/AggieAir/stardos_utilities/tree/main/scripts))
+and some services ([full list here](https://github.com/AggieAir/stardos_utilities/tree/main/services)).
+
+You will need to enable some of these services. Which ones you will need are determined by which kind of machine you are installing on. See this table:
+
+| Service                     | Copilot | Payload | Hybrid | GCS |
+|-----------------------------|---------|---------|--------|-----|
+| `stardos-control`           | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| `stardos-datalink-ground`   | :x: | :x: | :x: | :heavy_check_mark: |
+| `stardos-datalink-aircraft` | :heavy_check_mark: | :x: | :heavy_check_mark: | :x: |
+| `stardos-settings-server`   | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| `stardos-status`            | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :x: |
+| `stardos-starcommand`       | :x: | :x: | :x: | :heavy_check_mark: |
