@@ -95,7 +95,7 @@ to downgrade the setuptools package to the appropriate version.
 STARDOS requires the existence of the file `/opt/stardos/computer.json`, which provides context for the control node when it starts up.
 It should be a dictionary containing the following arguments:
 
-* `role`: an integer representing what role this computer plays in STARDOS. See [here](https://github.com/AggieAir/stardos_control/blob/a6edff862611e00dd9b4ec35f056fb8da562a424/stardos_control/state.py#L71-L76) for current roles.
+* `role`: an integer representing what role this computer plays in STARDOS. See [here](https://github.com/AggieAir/stardos_control/blob/main/stardos_control/state.py#L71-L76) for current roles.
 * `system`: the name of the [system](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested system names are `gcs` for a GCS, `simulation` for a simulated payload, or the name of the aircraft for an aircraft.
 * `name`: the name of the computer. Attested computer names are `copilot` for a standalone copilot (in fact, STARDOS assumes this one), `apl-xxx` for standalone payloads (where `xxx` is a three-digit number assigned sequentially pursuant to AggieAir's payload naming convention), and apls-xxx for simulated payloads, mimicking the standard for payload naming.
 * `computer`: should be the same as `name`, for backwards compatibility. It may be okay to omit this on a new installation.
@@ -137,6 +137,18 @@ The settings for each role are as such:
 * `copilot`:
   * `mavlink_url`: same as the setting in `gcs`
 * `payload`:
+  * `config_loading_mode`: ([defined here](https://github.com/AggieAir/stardos_control/blob/main/stardos_control/config.py#L6-L12)) how and when to load mission configs. Must be one of the following strings.
+    * `"upload"`: Wait for a config to be uploaded. Do not automatically parse stored configs that have been previously uploaded.
+    * `"boot"`: Automatically read and parse stored config from disk when the system boots.
+    * `"start"`: Boot to `READY_FOR_MISSION_START` state, read and parse configured config from disk when start is pressed. Fail if config fails to parse.
+  * `enforce_date`: a boolean. If `true`, the payload will reject all configs whose dates do not match the computer's date.
+  * `allow_pilot_control`: a boolean. If `true`, the payload will listen to a switch on the remote to start and end missions. See [here](https://github.com/AggieAir/stardos_control/blob/main/stardos_control/operating_modes/payload_primary.py#L70-L92) for implementation.
+    This may not work on your hardware. If you don't know, keep this `false`.
+  * `aircraft`: The name of the aircraft. As far as I can tell, this is never used; however, make it accurate for compatibility, and don't change this without [changing](#computerjson) `computer.json`.
+  * `config_to_load`: a string. If `config_loading_mode` is not `"upload"`, then this field specifies which config should be considered the default. It must be the name of the file (sans-extension) from `/opt/stardos/configs/`.
+    Files are named based on their UUIDs, which can be a bit confusing; alternatively, `latest` refers to the most-recently uploaded mission file.
+
+After all of this, you can change these variables using the StarCommand interface.
 
 ## Installing StarCommand
 
@@ -146,7 +158,7 @@ First, clone StarCommand into `/opt/starcommand`. Once that's done, clone the [S
 
 Navigate to `/opt/starcommand` and run `npm install` to fetch the dependencies. Run `npm run dev` and following the instructions in your terminal to see the interface and make sure it works. Installing the service will be described in the next section.
 
-### Installing scripts and services
+## Installing scripts and services
 
 Finally, navigate to the `stardos_utilities` directory and run `install.sh`. Input your password when prompted.
 This will install some scripts ([full list here](https://github.com/AggieAir/stardos_utilities/tree/main/scripts))
@@ -162,3 +174,5 @@ You will need to enable some of these services. Which ones you will need are det
 | `stardos-settings-server`   | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
 | `stardos-status`            | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :x: |
 | `stardos-starcommand`       | :x: | :x: | :x: | :heavy_check_mark: |
+
+A reboot may be necessary for all changes to take effect.
