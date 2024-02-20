@@ -1,22 +1,6 @@
 STARDOS is currently on ROS2 version Humble. ROS2 versions mirror Ubuntu versions- so we'll need a machine with Ubuntu 22.04 installed to run Humble.
 
-# Automatic installation
-
-There exist a collection of scripts to set up a STARDOS environment. They are found in the [STARDOS quickstart](https://github.com/AggieAir/stardos-quickstart) repository.
-You should only need to run one of them. Which one to run depends on your use case.
-
-* `computer-setup.bash` is meant to set up a headless payload or copilot STARDOS machine on hardware you intend to use on a drone.
-* `simulation-setup.bash` is meant to set up a simulation or even a ground station.
-
-The `computer-setup.bash` script removes netplan and sets up a custom network stack allowing a payload and a copilot to talk together without the use of a router.
-Because of this, it is not ideal to use this script for a computer that still needs to connect to the internet normally.
-`simulation-setup.bash`, on the other hand, just installs STARDOS's dependencies, pulls some STARDOS packages, and installs (but does not enable) the STARDOS systemd services.
-
-# Manual installation
-
-You can also get everything yourself using the following steps.
-
-## Installing 22.04
+# Installing 22.04
 
 If you're setting up STARDOS for testing, you may want to use [22.04 Desktop.](https://ubuntu.com/download/desktop)
 
@@ -30,9 +14,27 @@ Install the version required for your hardware as normal. Make sure you install 
 sudo apt install python3 python3-pip build-essential
 ```
 
+# Automatic installation
+
+There exist a collection of scripts to set up a STARDOS environment. They are found in the [STARDOS quickstart](https://github.com/AggieAir/stardos-quickstart) repository.
+You should only need to run one of them. Which one to run depends on your use case.
+
+* `computer-setup.bash` is meant to set up a headless payload or copilot STARDOS machine on hardware you intend to use on a drone.
+* `simulation-setup.bash` is meant to set up a simulation or even a ground station.
+
+The `computer-setup.bash` script removes netplan and sets up a custom network stack allowing a payload and a copilot to talk together without the use of a router.
+Because of this, it is not ideal to use this script for a computer that still needs to connect to the internet normally.
+`simulation-setup.bash`, on the other hand, just installs STARDOS's dependencies, pulls some STARDOS packages, and installs (but does not enable) the STARDOS systemd services.
+
+The automatic installation is ONLY applicable for payloads, copilots, and hybrid computers.
+
+# Manual installation
+
+You can also get everything yourself using the following steps.
+
 ## Installing ROS2
 
-Next, install Humble from the instructions provided on the [ROS2 wiki.](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html) Make sure you install the `ros-humble-desktop-full` package to include build dependencies like `colcon`.
+Install Humble on your 22.04 machine from the instructions provided on the [ROS2 wiki.](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html) Make sure you install the `ros-humble-desktop-full` package to include build dependencies like `colcon`.
 
 *Make sure you set your environment variables for ROS2 by adding the setup.bash (matching your shell's extension) to your shell's rc file.*
 
@@ -44,10 +46,11 @@ There are multiple ways to acquire the STARDOS source files.
 
 #### Master STARDOS repository
 
-Clone the aggieair/STARDOS repo to the VM. You may need to add a new SSH key to your account first, to validate who you are. This may not be fully up-to-date, and it may not be comprehensive but it *can* work.
+Clone the aggieair/STARDOS repo to the VM as `/opt/stardos/workspace`. You may need to add a new SSH key to your account first, to validate who you are. This may not be fully up-to-date, and it may not be comprehensive but it *can* work.
 
 ```
 git clone git@github.com:AggieAir/STARDOS.git && git submodule init && git submodule update
+
 ```
 #### Individual STARDOS repositories
 
@@ -97,7 +100,7 @@ It should be a dictionary containing the following arguments:
 
 * `role`: an integer representing what role this computer plays in STARDOS. See [here](https://github.com/AggieAir/stardos_control/blob/main/stardos_control/state.py#L71-L76) for current roles.
 * `system`: the name of the [system](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested system names are `gcs` for a GCS, `simulation` for a simulated payload, or the name of the aircraft for an aircraft.
-* `name`: the name of the computer. Attested computer names are `copilot` for a standalone copilot (in fact, STARDOS assumes this one), `apl-xxx` for standalone payloads (where `xxx` is a three-digit number assigned sequentially pursuant to AggieAir's payload naming convention), and apls-xxx for simulated payloads, mimicking the standard for payload naming.
+* `name`: the name of the [computer](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested computer names are `copilot` for a standalone copilot (in fact, STARDOS assumes this one), `apl-xxx` for standalone payloads (where `xxx` is a three-digit number assigned sequentially pursuant to AggieAir's payload naming convention), and apls-xxx for simulated payloads, mimicking the standard for payload naming.
 * `computer`: should be the same as `name`, for backwards compatibility. It may be okay to omit this on a new installation.
 * `domain`: the [ROS domain](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Domain-ID.html). For a ground control computer, this should be `2`. For an aircraft computer, it should be `1`.
 
@@ -133,9 +136,11 @@ The keys should only be present for the roles the computer will be fulfilling. H
 
 The settings for each role are as such:
 * `gcs`:
-  * `mavlink_url`: a connection URL to pass to `mavlink-router` for opening a connection.
+  * `mavlink_url`: a connection URL to pass to MAVSDK for opening a connection to tunnel MAVLink messages through. On the GCS, this may be a TCP or UDP port connected to an instance of `mavlink-router`.
+    See the [MAVLink documentation](https://mavsdk.mavlink.io/main/en/cpp/guide/connections.html#monitoring-a-port) on this topic.
 * `copilot`:
-  * `mavlink_url`: same as the setting in `gcs`
+  * `mavlink_url`: same as the setting in `gcs`. On a real aircraft, this is liable to be a serial URL wired directly to the autopilot.
+    On a simulated aircraft, you may choose to connect this directly to the GCS's instance of `mavlink-router` with another TCP or UDP connection.
 * `payload`:
   * `config_loading_mode`: ([defined here](https://github.com/AggieAir/stardos_control/blob/main/stardos_control/config.py#L6-L12)) how and when to load mission configs. Must be one of the following strings.
     * `"upload"`: Wait for a config to be uploaded. Do not automatically parse stored configs that have been previously uploaded.
@@ -146,17 +151,26 @@ The settings for each role are as such:
     This may not work on your hardware. If you don't know, keep this `false`.
   * `aircraft`: The name of the aircraft. As far as I can tell, this is never used; however, make it accurate for compatibility, and don't change this without [changing](#computerjson) `computer.json`.
   * `config_to_load`: a string. If `config_loading_mode` is not `"upload"`, then this field specifies which config should be considered the default. It must be the name of the file (sans-extension) from `/opt/stardos/configs/`.
-    Files are named based on their UUIDs, which can be a bit confusing; alternatively, `latest` refers to the most-recently uploaded mission file.
+    Files are named based on their UUIDs, which can be a bit confusing. Manually inspect the file if needed to find which one is wanted. Alternatively, `latest` refers to the most-recently uploaded mission file.
 
 After all of this, you can change these variables using the StarCommand interface.
 
-## Installing StarCommand
+## Installing StarCommand (Ground Station Only)
 
 [StarCommand](https://github.com/AggieAir/StarCommand) is a browser-based ground control system that provides a robust user interface for monitoring the status of STARDOS nodes running on a remote system.
 
 First, clone StarCommand into `/opt/starcommand`. Once that's done, clone the [StarCommand relay](https://github.com/AggieAir/stardos_starcommand) into `/opt/stardos/workspace/src`. Make sure to build the package using `colcon`.
 
 Navigate to `/opt/starcommand` and run `npm install` to fetch the dependencies. Run `npm run dev` and following the instructions in your terminal to see the interface and make sure it works. Installing the service will be described in the next section.
+
+## Enabling MAVLink Router (Ground Station Only)
+
+On the aircraft, the datalink node acts as the singular gateway to the MAVLink network. However, on the ground station, you will regularly have multiple nodes trying to connect to MAVLink. In order to achieve this, we use a program called `mavlink-router`.
+
+Install [`mavlink-router`](https://github.com/mavlink-router/mavlink-router). Then, you'll need to craft a suitable config file. Read through the page on MAVLink Router for more information on this step.
+In short, you'll need to connect all of the endpoints that you've specified.
+If there is a radio connected to the laptop, you will need to connect to that serial port, then add as many UDP or TCP ports as you need to connect the ground datalink node and other ground control software.
+If the aircraft is simulated, you may solely use UDP or TCP ports to connect them together.
 
 ## Installing scripts and services
 
