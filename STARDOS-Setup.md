@@ -155,6 +155,23 @@ The settings for each role are as such:
 
 After all of this, you can change these variables using the StarCommand interface.
 
+## Installing STARDOS Settings Server
+
+The settings server requires a bit more setup.
+
+First, install the dependencies:
+
+```bash
+apt install python3-flask python3-flask-cors python3-zeroconf
+```
+
+Then, install the settings server.
+
+```bash
+cd /opt/stardos/workspace/src
+pip install ./stardos_settings_server
+```
+
 ## Installing StarCommand (Ground Station Only)
 
 [StarCommand](https://github.com/AggieAir/StarCommand) is a browser-based ground control system that provides a robust user interface for monitoring the status of STARDOS nodes running on a remote system.
