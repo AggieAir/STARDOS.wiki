@@ -50,8 +50,8 @@ Clone the aggieair/STARDOS repo to the VM as `/opt/stardos/workspace`. You may n
 
 ```
 git clone git@github.com:AggieAir/STARDOS.git && git submodule init && git submodule update
-
 ```
+
 #### Individual STARDOS repositories
 
 You can also download STARDOS packages individually by placing them all in `/opt/stardos/workspace/src`. All STARDOS repositories are hosted on GitHub and owned by AggieAir. They all begin with `stardos_`, except for the two libraries.
@@ -100,9 +100,15 @@ It should be a dictionary containing the following arguments:
 
 * `role`: an integer representing what role this computer plays in STARDOS. See [here](https://github.com/AggieAir/stardos_control/blob/main/stardos_control/state.py#L71-L76) for current roles.
 * `system`: the name of the [system](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested system names are `gcs` for a GCS, `simulation` for a simulated payload, or the name of the aircraft for an aircraft.
-* `name`: the name of the [computer](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested computer names are `copilot` for a standalone copilot (in fact, STARDOS assumes this one), `apl-xxx` for standalone payloads (where `xxx` is a three-digit number assigned sequentially pursuant to AggieAir's payload naming convention), and apls-xxx for simulated payloads, mimicking the standard for payload naming.
+* `name`: the name of the [computer](https://github.com/AggieAir/STARDOS/wiki/STARDOS-Architecture#terminology). Attested computer names are:
+  `copilot` for a standalone copilot (in fact, STARDOS assumes this one),
+  `apl-xxx` for standalone payloads (where `xxx` is a three-digit number assigned sequentially pursuant to AggieAir's payload naming convention),
+  and `apls-xxx` for simulated payloads, mimicking the standard for payload naming.
 * `computer`: should be the same as `name`, for backwards compatibility. It may be okay to omit this on a new installation.
-* `domain`: the [ROS domain](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Domain-ID.html). For a ground control computer, this should be `2`. For an aircraft computer, it should be `1`.
+* `domain`: the [ROS domain](https://docs.ros.org/en/humble/Concepts/Intermediate/About-Domain-ID.html).
+  For a ground control computer, this should be `2`. For an aircraft computer, it should be `1`.
+  These requirements are not enforced in STARDOS, but for STARDOS to function, the ground control and aircraft domain IDs **must** be different.
+  It is also wise to avoid domain ID 0 as it is the ROS default. This will help to avoid conflicting with the existing STARDOS system unless you intend to.
 
 A template for the GCS computer is as follows:
 ```json
@@ -135,7 +141,7 @@ It should be a dictionary with the keys representing distinct roles, namely `pay
 The keys should only be present for the roles the computer will be fulfilling. Hybrid computers will have `payload` and `copilot` present; all other computers should only have the file that fits their role.
 
 The settings for each role are as such:
-* `gcs`:
+* `ground`:
   * `mavlink_url`: a connection URL to pass to MAVSDK for opening a connection to tunnel MAVLink messages through. On the GCS, this may be a TCP or UDP port connected to an instance of `mavlink-router`.
     See the [MAVLink documentation](https://mavsdk.mavlink.io/main/en/cpp/guide/connections.html#monitoring-a-port) on this topic.
 * `copilot`:
