@@ -178,6 +178,37 @@ cd /opt/stardos/workspace/src
 pip install ./stardos_settings_server
 ```
 
+## Installing STARDOS Datalink Node
+
+The STARDOS datalink node has some dependencies of its own.
+
+* [MAVSDK](https://github.com/mavlink/MAVSDK) (which must be compiled with MAVLink Passthrough support)
+* [JsonCpp](https://github.com/open-source-parsers/jsoncpp) (should be installed by default on ubuntu)
+* [RHash](https://github.com/rhash/RHash)
+
+The following command can be used to ensure that the former two are installed:
+
+```bash
+sudo apt install libjsoncpp-dev librhash-dev
+```
+
+MAVSDK must be installed manually. The following sequence of commands should work:
+
+```bash
+sudo apt-get install cmake build-essential
+
+git clone https://github.com/mavlink/MAVSDK.git
+cd MAVSDK
+git checkout v1.4.9 # Version 1.x.x is required. 1.4.x is the most tested version.
+git submodule update --init --recursive
+
+cmake -DENABLE_MAVLINK_PASSTHROUGH=1 -Bbuild
+cmake --build build
+
+sudo cmake --build build --target install
+sudo ldconfig
+```
+
 ## Installing StarCommand (Ground Station Only)
 
 [StarCommand](https://github.com/AggieAir/StarCommand) is a browser-based ground control system that provides a robust user interface for monitoring the status of STARDOS nodes running on a remote system.
