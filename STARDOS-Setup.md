@@ -46,6 +46,8 @@ There are multiple ways to acquire the STARDOS source files.
 
 #### Master STARDOS repository
 
+WARNING: This method is not recommended as the STARDOS repository is not updated frequently and does not have all of the nodes required to create a fully functional STARDOS machine. Please use Individual repositories as below.
+
 Clone the aggieair/STARDOS repo to the VM as `/opt/stardos/workspace`. You may need to add a new SSH key to your account first, to validate who you are. This may not be fully up-to-date, and it may not be comprehensive but it *can* work.
 
 ```
