@@ -49,17 +49,9 @@ The =ProducerNode= class should be used by nodes which control sensors and other
 Nodes of this type should override the following methods:
 
 - =capture(self, data: Control) -> tuple[str[], dict]=
-- =cleanup(self) -> None=
 
 The =capture()= method should return a tuple consisting of a list of data created by this capture, and a dictionary of metadata for the capture.
 
-** Progressive Shutdown
-
-Producer nodes are the first nodes in a pipeline to shut down, and will shut down immediately upon receiving the shutdown command from the control node. The =ProducerNode= class has a method =cleanup= that should be overridden by subclasses to perform any final cleanup tasks such as shutting down a sensor. Failing to override this method will result in a warning being printed to console, but the node will still shut down properly.
-
-Just before calling the =cleanup= method, the =ProducerNode= sends a shutdown message to the next node in the pipeline, beginning the shutdown process for the data pipeline.
-
-Note that =cleanup= is called from the worker thread.
 
 ** Data Collection
 
@@ -74,13 +66,6 @@ The =PipelineNode= class should be used by nodes which take input data from anot
 Nodes of this type should override the following methods:
 
 - =process(self, data: SensorData) -> str[] | tuple[str[], dict]=
-- =cleanup(self) -> None=
-
-** Progressive Shutdown
-
-Pipeline nodes will receive a shutdown command after the previous node in its pipeline has completed processing all of its data. When a pipeline node receives a shutdown command, it stores it and continues to process data. Once it has exhausted its data processing queue, the node forwards the shutdown command onto the next node, invokes its own =cleanup()= method, then exits.
-
-Note that the =cleanup()= method is invoked in the worker thread.
 
 ** Data Processing
 
@@ -93,3 +78,21 @@ This feature makes use of *synchronization primitives*. Variables listed in this
 The =PipelineNode= maintains a Python =deque= called =work_queue= for its processing queue. If the =process()= function takes longer than the interval between processing requests, the requests will pile up in the =work_queue=. Access to this queue is regulated by the =work_queue_mutex= lock. Additionally, each time the worker thread goes to process an item from this queue, it attempts to acquire the =work_queue_sem= semaphore. Each time it receives data from the previous node, the =PipelineNode= posts to this semaphore.
 
 Note that the =process()= method is invoked in the worker thread.
+
+* Progressive Shutdown
+
+Progressive shutdown is not fully implemented as of the time of writing. This conceptual feature would necessitate a redesign of existing nodes to include a new function, =cleanup(self)=, the logic for which, for now, is implemented as a signal handler. A short discussion regarding this feature follows.
+
+** Producer Nodes
+
+Producer nodes are the first nodes in a pipeline to shut down, and will shut down immediately upon receiving the shutdown command from the control node. The =ProducerNode= class has a method =cleanup= that should be overridden by subclasses to perform any final cleanup tasks such as shutting down a sensor. Failing to override this method will result in a warning being printed to console, but the node will still shut down properly.
+
+Just before calling the =cleanup= method, the =ProducerNode= sends a shutdown message to the next node in the pipeline, beginning the shutdown process for the data pipeline.
+
+Note that =cleanup= is called from the worker thread.
+
+** Progressive Shutdown
+
+Pipeline nodes will receive a shutdown command after the previous node in its pipeline has completed processing all of its data. When a pipeline node receives a shutdown command, it stores it and continues to process data. Once it has exhausted its data processing queue, the node forwards the shutdown command onto the next node, invokes its own =cleanup()= method, then exits.
+
+Note that the =cleanup()= method is invoked in the worker thread.
