@@ -44,19 +44,7 @@ There are multiple ways to acquire the STARDOS source files.
 
 ### Acquiring the STARDOS repositories
 
-#### Master STARDOS repository
-
-WARNING: This method is not recommended as the STARDOS repository is not updated frequently and does not have all of the nodes required to create a fully functional STARDOS machine. Please use Individual repositories as below.
-
-Clone the aggieair/STARDOS repo to the VM as `/opt/stardos/workspace`. You may need to add a new SSH key to your account first, to validate who you are. This may not be fully up-to-date, and it may not be comprehensive but it *can* work.
-
-```
-git clone git@github.com:AggieAir/STARDOS.git && git submodule init && git submodule update
-```
-
-#### Individual STARDOS repositories
-
-You can also download STARDOS packages individually by placing them all in `/opt/stardos/workspace/src`. All STARDOS repositories are hosted on GitHub and owned by AggieAir. They all begin with `stardos_`, except for the two libraries.
+You must download STARDOS packages individually by placing them all in `/opt/stardos/workspace/src`. All official STARDOS repositories are hosted on GitHub and owned by AggieAir. They all begin with `stardos_`, except for the two libraries.
 
 Note that sometimes a drone will contain multiple computers.
 Typically, in this scenario, one computer will be designated as the copilot and will handle all communication with the ground station
