@@ -189,7 +189,7 @@ sudo apt-get install cmake build-essential
 
 git clone https://github.com/mavlink/MAVSDK.git
 cd MAVSDK
-git checkout v1.4.9 # Version 1.x.x is required. 1.4.x is the most tested version.
+git checkout v3 # stardos_datalink has branches supporting both MAVSDK 1 and MAVSDK 3.
 git submodule update --init --recursive
 
 cmake -DENABLE_MAVLINK_PASSTHROUGH=1 -Bbuild
