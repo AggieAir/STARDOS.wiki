@@ -1,10 +1,11 @@
 STARDOS is currently on ROS2 version Humble. ROS2 versions mirror Ubuntu versions- so we'll need a machine with Ubuntu 22.04 installed to run Humble.
+Other versions of ROS2 are likely to work as no version-specific ROS2 features are used, however look for version notices within this documentation.
 
-# Installing 22.04
+# Installing Ubuntu
 
-If you're setting up STARDOS for testing, you may want to use [22.04 Desktop.](https://ubuntu.com/download/desktop)
+If you're setting up STARDOS for testing, you may want to use [Ubuntu Desktop.](https://ubuntu.com/download/desktop)
 
-If you're setting up on a payload, VM, or other headless STARDOS machine, you'll want [22.04 Server.](https://ubuntu.com/download/server)
+If you're setting up on a payload, VM, or other headless STARDOS machine, you'll want [Ubuntu Server.](https://ubuntu.com/download/server)
 
 To start off, you'll probably want to remove any snaps from the system. They add bloat and interop poorly with other programs. The process needs to be updated now and again, but [this guide](https://onlinux.systems/guides/20220524_how-to-disable-and-remove-snap-on-ubuntu-2204) can show you the general idea.
 
@@ -55,14 +56,17 @@ If there is only one computer on the aircraft, it will fill both the payload and
 At the very minimum, you will need:
 * [`stardos_interfaces`](https://github.com/AggieAir/stardos_interfaces): provides the ROS interfaces needed for STARDOS nodes to communicate with each other.
 * [`stardos_control`](https://github.com/AggieAir/stardos_control): the defining program that runs on a STARDOS computer. Starts up all other STARDOS nodes according to a mission configuration.
+  For installations on Ubuntu <22.04, use the `py3.6` branch.
 * [`stardos_utilities`](https://github.com/AggieAir/stardos_utilities): contains scripts, configuration files, and systemd service files used by stardos nodes.
 * [`stardos_system_status`](https://github.com/AggieAir/stardos_system_status): provides a STARDOS node that reports the status of the computer, viewable on the ground station.
 
 For a computer that will run on a drone, you will also need:
 * [`stardos_settings_server`](https://github.com/AggieAir/stardos_settings_server): provides an HTTP server for configuring the computer.
+  For installations on Ubuntu <22.04, use the `py3.11` branch.
 
 For ground stations and copilot (or hybrid) computers, you will need:
 * [`stardos_datalink`](https://github.com/AggieAir/stardos_datalink): provides a means for systems to communicate with each other across a radio link.
+  For installations on Ubuntu <22.04, use the `mavsdk1.4` branch.
 
 For payload (or hybrid) computers, you will additionally need:
 * [`libstardos`](https://github.com/AggieAir/libstardos): a C++ library that can power a data collection or processing node
@@ -189,7 +193,8 @@ sudo apt-get install cmake build-essential
 
 git clone https://github.com/mavlink/MAVSDK.git
 cd MAVSDK
-git checkout v3 # stardos_datalink has branches supporting both MAVSDK 1 and MAVSDK 3.
+# git checkout v1.4.9 # for Ubuntu <22.04
+git checkout v3 # for Ubuntu 22.04
 git submodule update --init --recursive
 
 cmake -DENABLE_MAVLINK_PASSTHROUGH=1 -Bbuild
